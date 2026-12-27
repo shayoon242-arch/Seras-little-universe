@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Little Universe</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#17151b;
+ color:#f8e9e9;
+ font-family:Georgia,serif;
+ text-align:center;
+ overflow-x:hidden;
+}
+
+header{padding:65px 20px 35px}
+
+h1{
+ font-size:clamp(38px,8vw,65px);
+ margin:15px 0;
+ color:#f5cbd5;
+}
+
+header p{color:#c7b5c2;font-style:italic}
+
+.heart{
+ font-size:38px;
+ animation:beat 1s infinite;
+}
+
+@keyframes beat{
+ 50%{transform:scale(1.25)}
+}
+
+nav{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:10px;
+ padding:15px;
+}
+
+nav a{
+ color:#f7dce5;
+ text-decoration:none;
+ border:1px solid #795c70;
+ padding:10px 15px;
+ border-radius:25px;
+}
+
+nav a:hover{background:#795c70}
+
+section{
+ margin:25px auto;
+ padding:30px 20px;
+ max-width:650px;
+ width:90%;
+ background:#28232d;
+ border:1px solid #554452;
+ border-radius:20px;
+}
+
+h2{color:#efb9cb}
+
+p{line-height:1.8;color:#d8cbd5}
+
+button{
+ background:#d9a5b9;
+ color:#211820;
+ border:0;
+ padding:12px 22px;
+ border-radius:25px;
+ font-size:15px;
+ cursor:pointer;
+ margin:5px;
+}
+
+input,textarea{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border:1px solid #876a7c;
+ border-radius:10px;
+ background:#1b1920;
+ color:white;
+}
+
+textarea{min-height:110px}
+
+footer{
+ padding:35px;
+ color:#a99aaa;
+}
+
+.floating{
+ position:fixed;
+ pointer-events:none;
+ animation:float 5s linear forwards;
+ bottom:-30px;
+ z-index:10;
+}
+
+@keyframes float{
+ to{
+  transform:translateY(-110vh) rotate(360deg);
+  opacity:0;
+ }
+}
+
+.saved-item{
+ background:#332b37;
+ padding:12px;
+ border-radius:12px;
+ margin:10px 0;
+ overflow-wrap:anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="heart">♡</div>
+<p>WELCOME TO MY WORLD</p>
+<h1>My Little Universe</h1>
+<p>A little place where all my pieces belong.</p>
+</header>
+
+<nav>
+<a href="#about">About me</a>
+<a href="#memories">Memories</a>
+<a href="#dreams">Dreams</a>
+<a href="#letters">Letters</a>
+<a href="#music">Music</a>
+</nav>
+
+<section id="about">
+<h2>♡ A Little About Me</h2>
+<p>
+Welcome to my little universe.
+A place for my thoughts, dreams, memories
+and everything that makes me ME.
+</p>
+</section>
+
+<section id="memories">
+<h2>✧ Little Memories</h2>
+<p>Every little moment deserves a place.</p>
+
+<input id="memory" placeholder="Write a memory...">
+
+<button onclick="save('memory','savedMemories')">
+Save memory ♡
+</button>
+
+<div id="savedMemories"></div>
+</section>
+
+<section id="dreams">
+<h2>☾ My Dreams</h2>
+
+<input id="dream" placeholder="A dream I want to achieve...">
+
+<button onclick="save('dream','savedDreams')">
+Save dream ✨
+</button>
+
+<div id="savedDreams"></div>
+</section>
+
+<section id="letters">
+<h2>💌 Letters to Future Me</h2>
+
+<textarea id="letterText"
+placeholder="Write something for your future self..."></textarea>
+
+<input type="date" id="unlockDate">
+
+<button onclick="saveLetter()">
+Seal my letter ♡
+</button>
+
+<div id="lettersList"></div>
+</section>
+
+<section id="music">
+<h2>♫ My Little Soundtrack</h2>
+<p>A soundtrack for every version of me.</p>
+<p>My favorite songs belong here ♡</p>
+</section>
+
+<footer>
+Made with love ♡
+<br>
+Just a little universe of my own.
+</footer>
+
+<script>
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
+
+function save(id,key){
+ const input=document.getElementById(id);
+
+ if(!input.value.trim())return;
+
+ const items=JSON.parse(localStorage.getItem(key)||"[]");
+
+ items.push(input.value);
+
+ localStorage.setItem(key,JSON.stringify(items));
+
+ input.value="";
+
+ render(key);
+}
+
+function render(key){
+ const target=
+ key==="savedMemories"?
+ "savedMemories":"savedDreams";
+
+ const items=JSON.parse(localStorage.getItem(key)||"[]");
+
+ document.getElementById(target).innerHTML=
+ items.map(x=>'<div class="saved-item">♡ '
+ +escapeHTML(x)+'</div>').join("");
+}
+
+function saveLetter(){
+ const text=document.getElementById("letterText").value;
+ const date=document.getElementById("unlockDate").value;
+  if(!text.trim()||!date){
+  alert("Write a letter and choose a date ♡");
+  return;
+ }
+
+ const items=JSON.parse(localStorage.getItem("letters")||"[]");
+
+ items.push({text,date});
+
+ localStorage.setItem("letters",JSON.stringify(items));
+
+ document.getElementById("letterText").value="";
+
+ renderLetters();
+
+ alert("Your letter is sealed ♡");
+}
+
+function renderLetters(){
+ const items=JSON.parse(localStorage.getItem("letters")||"[]");
+ const today=new Date().toISOString().slice(0,10);
+
+ document.getElementById("lettersList").innerHTML=
+ items.map((item,i)=>
+ <div class="saved-item">
+  <p>💌 Letter ${i+1}</p>
+  <p>${item.date>today?"🔒 Locked until "+item.date:"🔓 Ready to open"}</p>
+  ${item.date<=today?
+   '<button onclick="openLetter('+i+')">Open letter ♡</button>':
+   ''}
+ </div>
+ ).join("");
+}
+
+function openLetter(i){
+ const items=JSON.parse(localStorage.getItem("letters")||"[]");
+ alert(items[i].text);
+}
+
+render("savedMemories");
+render("savedDreams");
+renderLetters();
+
+setInterval(()=>{
+ const h=document.createElement("div");
+
+ h.className="floating";
+ h.textContent=["♡","✧","♥","☾"][
+  Math.floor(Math.random()*4)
+ ];
+
+ h.style.left=Math.random()*100+"vw";
+
+ document.body.appendChild(h);
+
+ setTimeout(()=>h.remove(),5000);
+
+},900);
+
+</script>
+
+</body>
+</html>
